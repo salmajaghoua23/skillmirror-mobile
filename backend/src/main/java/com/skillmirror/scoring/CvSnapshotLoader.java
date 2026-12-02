@@ -30,9 +30,12 @@ public class CvSnapshotLoader {
     private final CvAnalysisRepository analysisRepo;
 
     public CvSnapshot load(UUID profileId) {
-        Optional<CandidateCv> cv = cvRepo.findFirstByProfileIdAndMainTrueOrderByUploadedAtDesc(profileId)
-                .or(() -> cvRepo.findFirstByProfileIdOrderByUploadedAtDesc(profileId));
-        if (cv.isEmpty()) return CvSnapshot.empty();
+        Optional<CandidateCv> cv =
+                cvRepo.findFirstByProfileIdAndMainTrueOrderByUploadedAtDesc(profileId);
+
+        if (cv.isEmpty()) {
+            return CvSnapshot.empty();
+        }
 
         CvAnalysis analysis = analysisRepo.findByCvId(cv.get().getId()).orElse(null);
         // Seules les informations confirmées par le candidat comptent (phase 2, point 12)

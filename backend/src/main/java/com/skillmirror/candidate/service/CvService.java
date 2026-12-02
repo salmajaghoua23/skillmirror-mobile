@@ -5,6 +5,7 @@ import com.skillmirror.candidate.repository.CandidateCvRepository;
 import com.skillmirror.candidate.repository.CandidateProfileRepository;
 import com.skillmirror.candidate.entity.CandidateProfile;
 import com.skillmirror.candidate.dto.CvResponse;
+import com.skillmirror.scoring.ScoreService;
 import com.skillmirror.common.Profile;
 import lombok.RequiredArgsConstructor;
 import com.skillmirror.candidate.exception.CvProcessingException;
@@ -25,7 +26,7 @@ public class CvService {
     private final CandidateCvRepository cvRepo;
     private final CandidateProfileRepository candidateRepo;
     private final CvStorageService storage;
-
+    private final ScoreService scoreService;
 
     private CandidateCv owned(Profile p, UUID cvId) {
         return cvRepo.findByIdAndProfileId(cvId, p.getId()).orElseThrow(() ->
@@ -98,10 +99,13 @@ public class CvService {
     public void setActive(String uid, UUID cvId) {
         Profile p = access.candidate(uid);
         owned(p, cvId);
-        List<CandidateCv> all = cvRepo.findByProfileIdOrderByUploadedAtDesc(p.getId());
+        List<CandidateCv> all =
+                cvRepo.findByProfileIdOrderByUploadedAtDesc(p.getId());
         all.forEach(c -> c.setMain(c.getId().equals(cvId)));
         cvRepo.saveAll(all);
         syncCandidateCvPath(p);
+        // Recalculer le score et actualiser le Job Matching
+        scoreService.recompute(p.getId(), "CV");
     }
 
     @Transactional
@@ -120,5 +124,8 @@ public class CvService {
             });
         }
         syncCandidateCvPath(p);
+        if (wasMain) {
+            scoreService.recompute(p.getId(), "CV");
+        }
     }
 }

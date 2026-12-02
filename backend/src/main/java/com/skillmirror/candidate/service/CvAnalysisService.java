@@ -105,6 +105,12 @@ public class CvAnalysisService {
 
     public CvAnalysisResponse confirm(String uid, UUID cvId) {
         CandidateCv cv = getOwnedCv(uid, cvId);
+        // Vérifier que ce CV est le CV actif
+        if (!Boolean.TRUE.equals(cv.getMain())) {
+            throw new CvProcessingException(
+                    "Veuillez sélectionner ce CV comme CV actif avant de le confirmer."
+            );
+        }
 
         CvAnalysis a = analysisRepository.findByCvId(cvId)
                 .orElseThrow(() -> new CvProcessingException("Aucune analyse à confirmer."));
