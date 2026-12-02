@@ -42,6 +42,13 @@ public class JobOffer {
     @Column(name = "salary_range")
     private String salaryRange;
 
+    /** Lien externe de l'offre (LinkedIn, Indeed, site de l'entreprise...) */
+    @Column(name = "external_url")
+    private String externalUrl;
+
+    /** INTERNAL | LINKEDIN | INDEED */
+    private String source = "INTERNAL";
+
     /** DRAFT | PUBLISHED | CLOSED */
     private String status = "DRAFT";
 

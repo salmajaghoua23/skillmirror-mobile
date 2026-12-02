@@ -27,6 +27,8 @@ public class ScoreService {
     private final CvSnapshotLoader cvLoader;
     private final RecommendationService recoService;
 
+    private final com.skillmirror.matching.JobMatchingService matchingService;
+
     /**
      * Calcul du score global du profil.
      *
@@ -85,6 +87,8 @@ public class ScoreService {
 
         // 7. Génération des recommandations
         recoService.generateIfNeeded(profileId);
+        // 8. Offres recommandées (Phase 6)
+        matchingService.refresh(profileId);
 
         return score;
     }

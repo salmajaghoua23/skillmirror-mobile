@@ -7,6 +7,7 @@ import '../candidate/cv_insights_card.dart';
 import '../assessment/assessment_home_screen.dart';
 import '../candidate/dashboard_score_screen.dart';
 import '../../services/profile_service.dart';
+import '../candidate/recommended_jobs_screen.dart';
 class CandidateHomeScreen extends StatefulWidget {
   const CandidateHomeScreen({super.key});
 
@@ -80,6 +81,18 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
             ),
             onPressed: _openScore,
           ),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.work_outline),
+            label: const Text('Offres recommandées'),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () => _open(const RecommendedJobsScreen()),
+          ),
+          const SizedBox(height: 14),
           const SizedBox(height: 14),
           OutlinedButton.icon(
             icon: const Icon(Icons.description_outlined),

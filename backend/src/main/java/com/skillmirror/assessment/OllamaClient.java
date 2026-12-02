@@ -55,7 +55,7 @@ public class OllamaClient {
         options.put("temperature", temperature);
         options.put("top_p", 0.9);
         options.put("repeat_penalty", repeatPenalty);   // évite « token repeat limit reached »
-        options.put("num_predict", 1200);               // borne la longueur de la réponse
+        options.put("num_predict", 2500);               // borne la longueur de la réponse
         options.put("num_ctx", 4096);                   // la consigne + les extraits tiennent largement
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -89,6 +89,7 @@ public class OllamaClient {
         Map<String, Object> questions = new LinkedHashMap<>();
         questions.put("type", "array");
         questions.put("items", item);
+        questions.put("minItems", 1);
 
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", "object");
