@@ -8,6 +8,8 @@ import '../assessment/assessment_home_screen.dart';
 import '../candidate/dashboard_score_screen.dart';
 import '../../services/profile_service.dart';
 import '../candidate/recommended_jobs_screen.dart';
+import '../roadmap/roadmap_screen.dart';
+
 class CandidateHomeScreen extends StatefulWidget {
   const CandidateHomeScreen({super.key});
 
@@ -22,6 +24,7 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
     if (mounted) setState(() => _refresh++);
   }
+
   Future<void> _openScore() async {
     final profileId = await ProfileService().profileId();
 
@@ -29,6 +32,11 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
 
     await _open(DashboardScoreScreen(profileId: profileId));
   }
+
+  ButtonStyle get _btnStyle => OutlinedButton.styleFrom(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -73,45 +81,36 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
           OutlinedButton.icon(
             icon: const Icon(Icons.analytics_outlined),
             label: const Text('Mon score et mes compétences'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+            style: _btnStyle,
             onPressed: _openScore,
           ),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             icon: const Icon(Icons.work_outline),
             label: const Text('Offres recommandées'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
+            style: _btnStyle,
             onPressed: () => _open(const RecommendedJobsScreen()),
           ),
-          const SizedBox(height: 14),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           OutlinedButton.icon(
             icon: const Icon(Icons.description_outlined),
             label: const Text('Gérer mes CV'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
+            style: _btnStyle,
             onPressed: () => _open(const CvScreen()),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             icon: const Icon(Icons.quiz_outlined),
             label: const Text('Tests de compétences'),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
+            style: _btnStyle,
             onPressed: () => _open(const AssessmentHomeScreen()),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            icon: const Icon(Icons.route_outlined),
+            label: const Text('Ma roadmap'),
+            style: _btnStyle,
+            onPressed: () => _open(const RoadmapScreen()),
           ),
         ],
       ),

@@ -397,7 +397,7 @@ public class AssessmentService {
         }
     }
 
-    private Set<String> profileSkills(UUID profileId) {
+    public Set<String> profileSkills(UUID profileId) {
         Set<String> out = new HashSet<>();
         try {
             Optional<CandidateCv> cv = cvs.findFirstByProfileIdAndMainTrueOrderByUploadedAtDesc(profileId)
