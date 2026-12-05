@@ -28,6 +28,7 @@ public class ScoreService {
     private final RecommendationService recoService;
 
     private final com.skillmirror.matching.JobMatchingService matchingService;
+    private final com.skillmirror.history.ProgressHistoryService historyService;
 
     /**
      * Calcul du score global du profil.
@@ -88,8 +89,9 @@ public class ScoreService {
         // 7. Génération des recommandations
         recoService.generateIfNeeded(profileId);
         // 8. Offres recommandées (Phase 6)
-        matchingService.refresh(profileId);
-
+        matchingService.refreshAfterCommit(profileId);
+        // 9. Historique de progression (Phase 8) : écrit après le commit
+        historyService.snapshotAfterCommit(profileId);
         return score;
     }
 

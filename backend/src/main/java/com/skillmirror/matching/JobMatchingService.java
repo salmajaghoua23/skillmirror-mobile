@@ -16,6 +16,7 @@ import com.skillmirror.scoring.CandidateSkillLevelRepository;
 import com.skillmirror.scoring.CvSnapshotLoader;
 import com.skillmirror.skills.Skill;
 import com.skillmirror.skills.SkillRepository;
+import com.skillmirror.common.AfterCommitRunner;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +47,7 @@ public class JobMatchingService {
     private final RecruiterProfileRepository recruiters;
     private final ApplicationRepository applications;
     private final ExternalLinkService links;
+    private final AfterCommitRunner afterCommit;
 
     @Transactional
     public List<JobMatchDto> list(String uid, int minScore, int limit) {
@@ -83,6 +85,10 @@ public class JobMatchingService {
         } catch (RuntimeException e) {
             log.warn("Matching impossible pour {} : {}", profileId, e.getMessage());
         }
+    }
+    /** Appelé par ScoreService : le matching est calculé après le commit du score. */
+    public void refreshAfterCommit(UUID profileId) {
+        afterCommit.run("Matching des offres", () -> refresh(profileId));
     }
 
     private void doRefresh(UUID profileId) {

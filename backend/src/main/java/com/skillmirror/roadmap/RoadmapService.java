@@ -10,6 +10,8 @@ import com.skillmirror.recruiter.offer.SkillMatcher;
 import com.skillmirror.roadmap.RoadmapDtos.*;
 import com.skillmirror.skills.Skill;
 import com.skillmirror.skills.SkillRepository;
+import com.skillmirror.common.AfterCommitRunner;
+import com.skillmirror.history.ProgressHistoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -44,6 +46,8 @@ public class RoadmapService {
     private final StepResourceRepository stepResources;
     private final LevelProgressRepository progresses;
     private final AssessmentService assessmentService;
+    private final ProgressHistoryService progressHistory;
+    private final AfterCommitRunner afterCommit;
 
     private record Cand(Skill skill, String level, int prio) {}
 
@@ -75,6 +79,8 @@ public class RoadmapService {
                 s.setStatus("DONE");
                 s.setUpdatedAt(Instant.now());
                 steps.save(s);
+                afterCommit.run("Historique formation", () -> progressHistory.recordTraining(
+                        rm.getProfileId(), s.getSkillId(), s.getId(), "COMPLETED", null));
             }
         }
     }
@@ -139,6 +145,10 @@ public class RoadmapService {
                 s.setStatus(wanted);
                 s.setUpdatedAt(Instant.now());
                 steps.save(s);
+                if ("IN_PROGRESS".equals(wanted)) {
+                    afterCommit.run("Historique formation", () -> progressHistory.recordTraining(
+                            rm.getProfileId(), s.getSkillId(), s.getId(), "STARTED", null));
+                }
             }
         }
     }
@@ -190,6 +200,8 @@ public class RoadmapService {
         progresses.findByProfileIdAndSkillIdAndLevel(me.getId(), st.getSkillId(), st.getLevel())
                 .filter(p -> "FAILED".equals(p.getStatus()))
                 .ifPresent(p -> assessmentService.restart(uid, st.getSkillId(), st.getLevel()));
+        afterCommit.run("Historique formation", () -> progressHistory.recordTraining(
+                me.getId(), st.getSkillId(), st.getId(), "READY", null));
         return new ReadyOut(st.getSkillId(), st.getLevel());
     }
 

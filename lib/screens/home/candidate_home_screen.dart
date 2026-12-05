@@ -9,7 +9,7 @@ import '../candidate/dashboard_score_screen.dart';
 import '../../services/profile_service.dart';
 import '../candidate/recommended_jobs_screen.dart';
 import '../roadmap/roadmap_screen.dart';
-
+import '../progress/progress_screen.dart';
 class CandidateHomeScreen extends StatefulWidget {
   const CandidateHomeScreen({super.key});
 
@@ -107,11 +107,24 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
+            icon: const Icon(Icons.timeline),
+            label: const Text('Ma progression'),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: () => _open(const ProgressScreen()),
+          ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
             icon: const Icon(Icons.route_outlined),
             label: const Text('Ma roadmap'),
             style: _btnStyle,
             onPressed: () => _open(const RoadmapScreen()),
           ),
+
         ],
       ),
     );
