@@ -4,7 +4,7 @@ import '../../models/assessment.dart';
 import '../../models/roadmap.dart';
 import '../../services/roadmap_service.dart';
 import 'step_detail_screen.dart';
-
+import '../../services/notification_api.dart';
 /// Roadmap personnalisée : progression globale et liste des étapes.
 class RoadmapScreen extends StatefulWidget {
   const RoadmapScreen({super.key});
@@ -17,8 +17,35 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
   final _svc = RoadmapService();
   late Future<Roadmap> _future = _svc.get();
 
-  void _reload() => setState(() => _future = _svc.get());
+  void _reload() {
+    setState(() {
+      _future = _svc.get();
+    });
+  }
 
+  Future<void> _createReminder() async {
+    try {
+      await NotificationApi.createReminder(
+        'Cours de formation',
+        'Reprenez votre roadmap et continuez votre apprentissage.',
+        DateTime.now().add(const Duration(days: 1)),
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Rappel programmé avec succès !'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur lors de la création du rappel : $e')),
+      );
+    }
+  }
   Future<void> _open(RoadmapStep s) async {
     if (s.status == 'LOCKED') {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -67,7 +94,19 @@ class _RoadmapScreenState extends State<RoadmapScreen> {
               padding: const EdgeInsets.all(12),
               children: [
                 _header(r),
+                const SizedBox(height: 16),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _createReminder,
+                    icon: const Icon(Icons.notifications_active_outlined),
+                    label: const Text('Programmer un rappel'),
+                  ),
+                ),
+
                 const SizedBox(height: 8),
+
                 for (final s in r.steps) _stepCard(s),
               ],
             ),

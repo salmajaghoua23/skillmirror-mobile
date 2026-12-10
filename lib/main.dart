@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:skill_mirror/core/app_theme.dart';
 import 'package:skill_mirror/core/theme_controller.dart';
 import 'package:skill_mirror/screens/auth_gate.dart';
@@ -10,16 +11,16 @@ import 'package:provider/provider.dart';
 import 'package:skill_mirror/config/api_config.dart';
 import 'providers/score_provider.dart';
 import 'services/score_api_service.dart';
-
+import 'services/push_notification_service.dart';
 import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ThemeController.instance.load(); // mode clair/sombre sauvegardé
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  await PushNotificationService.init();
 
   await Supabase.initialize(
     url: 'https://bvqpuqdszrhnfwmxvsul.supabase.co',
@@ -38,6 +39,9 @@ void main() async {
   );
 
   runApp(const MyApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    PushNotificationService.handlePendingNavigation();
+  });
 }
 
 class MyApp extends StatelessWidget {
@@ -67,6 +71,7 @@ class MyApp extends StatelessWidget {
           ),
         ],
         child: MaterialApp(
+          navigatorKey: PushNotificationService.navigatorKey,
           title: 'SkillMirror',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,

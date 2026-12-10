@@ -10,6 +10,9 @@ import '../../services/profile_service.dart';
 import '../candidate/recommended_jobs_screen.dart';
 import '../roadmap/roadmap_screen.dart';
 import '../progress/progress_screen.dart';
+import 'package:skill_mirror/widgets/notification_bell.dart';
+import 'package:skill_mirror/screens/conversations_screen.dart';
+
 class CandidateHomeScreen extends StatefulWidget {
   const CandidateHomeScreen({super.key});
 
@@ -44,6 +47,19 @@ class _CandidateHomeScreenState extends State<CandidateHomeScreen> {
       appBar: AppBar(
         title: const Text('SkillMirror – Candidat'),
         actions: [
+          const NotificationBell(),
+          IconButton(
+            icon: const Icon(Icons.message_outlined),
+            tooltip: 'Mes messages',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ConversationsScreen(),
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: 'Mon profil',

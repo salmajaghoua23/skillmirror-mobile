@@ -154,7 +154,7 @@ class CandidateSummary {
 }
 
 class CandidateDetail {
-  final String profileId, fullName;
+  final String profileId, fullName, firebaseUid;
   final String? email, country, region, studyField, educationLevel;
   final String? diploma, sector, availability, summary;
   final bool? mobility;
@@ -165,6 +165,7 @@ class CandidateDetail {
   CandidateDetail({
     required this.profileId,
     required this.fullName,
+    required this.firebaseUid,
     this.email,
     this.country,
     this.region,
@@ -189,6 +190,7 @@ class CandidateDetail {
 
   factory CandidateDetail.fromJson(Map<String, dynamic> j) => CandidateDetail(
     profileId: j['profileId'] as String,
+    firebaseUid: j['firebaseUid'] ?? '',
     fullName: j['fullName'] ?? 'Candidat',
     email: j['email'],
     country: j['country'],

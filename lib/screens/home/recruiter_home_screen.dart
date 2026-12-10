@@ -9,7 +9,7 @@ import '../recruiter/offer_form_screen.dart';
 import '../recruiter/offers_screen.dart';
 import '../recruiter/recruiter_profile_screen.dart';
 import '../settings_screen.dart';
-
+import 'package:skill_mirror/widgets/notification_bell.dart';
 /// Dashboard recruteur (Phase 7).
 class RecruiterHomeScreen extends StatefulWidget {
   const RecruiterHomeScreen({super.key});
@@ -35,6 +35,7 @@ class _RecruiterHomeScreenState extends State<RecruiterHomeScreen> {
       appBar: AppBar(
         title: const Text('SkillMirror – Recruteur'),
         actions: [
+          const NotificationBell(),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: 'Mon profil',

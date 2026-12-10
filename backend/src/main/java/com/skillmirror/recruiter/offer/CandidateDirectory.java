@@ -85,7 +85,7 @@ public class CandidateDirectory {
         CandidateProfile c = candidateProfiles.findByProfileId(account.getId()).orElse(null);
         CvAnalysisData d = confirmedAnalysis(account.getId()).orElse(CvAnalysisData.empty());
         return new CandidateDetail(
-                account.getId(), account.getFullName(),
+                account.getId(), account.getFirebaseUid(), account.getFullName(),
                 includeEmail ? account.getEmail() : null,
                 c == null ? null : c.getCountry(),
                 c == null ? null : c.getRegion(),

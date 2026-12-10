@@ -70,7 +70,7 @@ public final class OfferDtos {
             int matchScore, List<String> matchedSkills, List<String> missingSkills) {}
 
     public record CandidateDetail(
-            UUID profileId, String fullName, String email,
+            UUID profileId,String firebaseUid, String fullName, String email,
             String country, String region, String studyField, String educationLevel,
             String diploma, String sector, String availability, Boolean mobility,
             List<String> technicalSkills, List<String> softSkills,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-
+import '../../services/messaging_api.dart';
+import '../chat_screen.dart';
 import '../../models/job_offer.dart';
 import '../../services/recruiter_offer_service.dart';
 
@@ -109,6 +110,34 @@ class CandidateDetailScreen extends StatelessWidget {
           for (final x in c.certifications)
             line(s(x['name']), '${s(x['issuer'])} ${s(x['year'])}'.trim()),
         ]),
+        const SizedBox(height: 20),
+
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            icon: const Icon(Icons.message_outlined),
+            label: const Text('Contacter'),
+            onPressed: () async {
+              // Le Firebase UID doit être récupéré depuis CandidateDetail.
+              final convId = await MessagingApi.startConversation(
+                c.firebaseUid,
+                c.fullName,
+              );
+
+              if (!context.mounted) return;
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ChatScreen(
+                    conversationId: convId,
+                    title: c.fullName,
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ],
     );
   }
