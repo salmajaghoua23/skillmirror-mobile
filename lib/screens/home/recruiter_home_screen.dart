@@ -10,6 +10,8 @@ import '../recruiter/offers_screen.dart';
 import '../recruiter/recruiter_profile_screen.dart';
 import '../settings_screen.dart';
 import 'package:skill_mirror/widgets/notification_bell.dart';
+import 'package:skill_mirror/screens/conversations_screen.dart';
+import 'package:skill_mirror/services/push_notification_service.dart';
 /// Dashboard recruteur (Phase 7).
 class RecruiterHomeScreen extends StatefulWidget {
   const RecruiterHomeScreen({super.key});
@@ -26,6 +28,7 @@ class _RecruiterHomeScreenState extends State<RecruiterHomeScreen> {
   });
   Future<void> _open(Widget screen) async {
     await Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
+    PushNotificationService.refreshUnread();
     if (mounted) _reload();
   }
 
@@ -36,6 +39,25 @@ class _RecruiterHomeScreenState extends State<RecruiterHomeScreen> {
         title: const Text('SkillMirror – Recruteur'),
         actions: [
           const NotificationBell(),
+          ValueListenableBuilder<int>(
+            valueListenable: PushNotificationService.unreadMessages,
+            builder: (_, msgs, __) => IconButton(
+              tooltip: 'Mes messages',
+              icon: Badge(
+                isLabelVisible: msgs > 0,
+                smallSize: 10,
+                backgroundColor: Colors.green,
+                child: const Icon(Icons.message_outlined),
+              ),
+              onPressed: () async {
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ConversationsScreen()),
+                );
+                PushNotificationService.refreshUnread();
+              },
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: 'Mon profil',

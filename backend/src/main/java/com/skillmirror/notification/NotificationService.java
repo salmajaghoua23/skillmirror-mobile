@@ -79,4 +79,17 @@ public class NotificationService {
                 "« " + jobTitle + " » correspond à " + matchPercent + "% à votre profil",
                 Map.of("jobOfferId", String.valueOf(jobOfferId)));
     }
+    public void notifyNewMessage(String recipientUid, String senderName, String preview, String conversationId) {
+        try {
+            Map<String, Object> data = Map.of("conversationId", conversationId, "senderName", senderName);
+            repo.upsertUnreadMessage(recipientUid, conversationId, senderName, preview, data);
+            push(recipientUid, NotificationType.NEW_MESSAGE, senderName, preview, data);
+        } catch (Exception e) {
+            log.warn("Notification message non envoyée: {}", e.getMessage());
+        }
+    }
+
+    public void markConversationNotificationsRead(String userUid, String conversationId) {
+        repo.markConversationRead(userUid, conversationId);
+    }
 }

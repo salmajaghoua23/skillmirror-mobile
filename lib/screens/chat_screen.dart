@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/chat_message.dart';
 import '../services/messaging_api.dart';
+import '../services/push_notification_service.dart';
 
 class ChatScreen extends StatefulWidget {
   final String conversationId;
@@ -43,7 +44,8 @@ class _ChatScreenState extends State<ChatScreen> {
         _loading = false;
       });
       if (msgs.any((m) => !m.mine && !m.read)) {
-        MessagingApi.markRead(widget.conversationId);
+        await MessagingApi.markRead(widget.conversationId);
+        PushNotificationService.refreshUnread();
       }
     } catch (_) {
       if (mounted) setState(() => _loading = false);

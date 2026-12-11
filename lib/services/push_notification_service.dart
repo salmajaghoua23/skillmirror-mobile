@@ -28,6 +28,8 @@ class PushNotificationService {
 
   /// Compteur de notifications non lues (pour le badge).
   static final unreadCount = ValueNotifier<int>(0);
+  /// Nombre de notifications de type message non lues (point vert).
+  static final unreadMessages = ValueNotifier<int>(0);
 
   static const _channel = AndroidNotificationChannel(
     'skillmirror_channel',
@@ -80,12 +82,18 @@ class PushNotificationService {
       } catch (_) {}
     }
     unreadCount.value = 0;
+    unreadMessages.value = 0;
   }
 
   static Future<void> refreshUnread() async {
     try {
-      unreadCount.value = await NotificationApi.unreadCount();
-    } catch (_) {}
+      final c = await NotificationApi.unreadCounts();
+      debugPrint('UNREAD => $c');
+      unreadCount.value = c['total']!;
+      unreadMessages.value = c['messages']!;
+    } catch (e) {
+      debugPrint('UNREAD ERROR => $e');
+    }
   }
 
   static Future<void> _sendToken(String token) async {

@@ -6,10 +6,13 @@ class NotificationApi {
     final res = await ApiClient.get('/notifications?page=$page') as List;
     return res.map((e) => AppNotification.fromJson(e)).toList();
   }
-
-  static Future<int> unreadCount() async {
+  /// total = toutes les notifs non lues, messages = celles de type message
+  static Future<Map<String, int>> unreadCounts() async {
     final res = await ApiClient.get('/notifications/unread-count');
-    return res['count'] as int;
+    return {
+      'total': (res['count'] ?? 0) as int,
+      'messages': (res['messages'] ?? 0) as int,
+    };
   }
 
   static Future<void> markRead(String id) => ApiClient.patch('/notifications/$id/read');

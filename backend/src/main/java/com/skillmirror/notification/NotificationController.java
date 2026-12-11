@@ -16,21 +16,18 @@ public class NotificationController {
     private final NotificationRepository repo;
     private final DeviceTokenRepository tokens;
     private final TrainingReminderService reminders;
-
     public NotificationController(NotificationRepository repo, DeviceTokenRepository tokens,
                                   TrainingReminderService reminders) {
         this.repo = repo;
         this.tokens = tokens;
         this.reminders = reminders;
     }
-
     @PostMapping("/notifications/device-token")
     public void registerToken(@RequestBody RegisterTokenRequest req) {
         if (req.token() == null || req.token().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token manquant");
         tokens.upsert(CurrentUser.uid(), req.token(), req.platform());
     }
-
     @DeleteMapping("/notifications/device-token")
     public void unregisterToken(@RequestParam String token) {
         tokens.delete(token);
@@ -44,7 +41,8 @@ public class NotificationController {
 
     @GetMapping("/notifications/unread-count")
     public Map<String, Integer> unread() {
-        return Map.of("count", repo.countUnread(CurrentUser.uid()));
+        String uid = CurrentUser.uid();
+        return Map.of("count", repo.countUnread(uid), "messages", repo.countUnreadMessages(uid));
     }
 
     @PatchMapping("/notifications/{id}/read")

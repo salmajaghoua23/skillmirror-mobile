@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../models/app_notification.dart';
 import '../services/notification_api.dart';
 import '../services/push_notification_service.dart';
+import 'chat_screen.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -90,18 +91,40 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final n = items[i];
+                final isMessage = n.type == 'NEW_MESSAGE';
                 return ListTile(
-                  tileColor: n.isRead ? null : Theme.of(context).colorScheme.primary.withOpacity(0.07),
-                  leading: CircleAvatar(child: Icon(_icon(n.type))),
-                  title: Text(n.title, style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold)),
-                  subtitle: Text(n.body),
+                  tileColor: n.isRead
+                      ? null
+                      : (isMessage ? Colors.green : Theme.of(context).colorScheme.primary).withOpacity(0.08),
+                  leading: CircleAvatar(
+                    backgroundColor: isMessage ? Colors.green.shade100 : null,
+                    child: Icon(_icon(n.type), color: isMessage ? Colors.green.shade800 : null),
+                  ),
+                  title: Text(
+                    isMessage ? 'Nouveau message de ${n.title}' : n.title,
+                    style: TextStyle(fontWeight: n.isRead ? FontWeight.normal : FontWeight.bold),
+                  ),
+                  subtitle: Text(n.body, maxLines: 2, overflow: TextOverflow.ellipsis),
                   trailing: Text(DateFormat('dd/MM HH:mm').format(n.createdAt),
                       style: Theme.of(context).textTheme.bodySmall),
                   onTap: () async {
-                    if (!n.isRead) {
-                      await NotificationApi.markRead(n.id);
-                      _refresh();
+                    if (!n.isRead) await NotificationApi.markRead(n.id);
+
+                    // Message → ouvrir la conversation pour répondre
+                    final convId = n.data['conversationId']?.toString();
+                    if (isMessage && convId != null) {
+                      if (!context.mounted) return;
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChatScreen(
+                            conversationId: convId,
+                            title: n.data['senderName']?.toString() ?? n.title,
+                          ),
+                        ),
+                      );
                     }
+                    _refresh();
                   },
                 );
               },

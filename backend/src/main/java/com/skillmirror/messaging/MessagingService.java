@@ -97,8 +97,7 @@ public class MessagingService {
 
         String senderName = (myName == null || myName.isBlank()) ? "Nouveau message" : myName;
         String preview = text.length() > 100 ? text.substring(0, 100) + "…" : text;
-        notifications.pushOnly(other, NotificationType.NEW_MESSAGE, senderName, preview,
-                Map.of("conversationId", conversationId.toString(), "senderName", senderName));
+        notifications.notifyNewMessage(other, senderName, preview, conversationId.toString());
 
         return new MessageDto(id, conversationId, me, text, false, true, now);
     }
@@ -107,6 +106,7 @@ public class MessagingService {
         otherParticipant(me, conversationId);
         jdbc.update("update messages set is_read = true where conversation_id = ? and sender_uid <> ? and is_read = false",
                 conversationId, me);
+        notifications.markConversationNotificationsRead(me, conversationId.toString());
     }
 
     public int unreadCount(String me) {
