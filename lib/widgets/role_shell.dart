@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import '../core/app_colors.dart';
+import '../core/app_theme.dart';
 import '../screens/settings_screen.dart';
 import '../services/auth_service.dart';
 import '../services/push_notification_service.dart';
+import 'dash_widgets.dart';
 
 /// Permet aux pages d'un onglet de piloter le shell (ouvrir le menu, changer d'onglet).
 class ShellController {
@@ -89,17 +92,14 @@ class _RoleShellState extends State<RoleShell> {
     if (badge == null) return icon;
     return ValueListenableBuilder<int>(
       valueListenable: badge,
-      builder: (_, n, __) => Badge(
-        isLabelVisible: n > 0,
-        smallSize: 9,
-        child: icon,
-      ),
+      builder: (_, n, __) =>
+          Badge(isLabelVisible: n > 0, smallSize: 9, child: icon),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final p = context.palette;
 
     return PopScope(
       canPop: _index == 0,
@@ -118,28 +118,36 @@ class _RoleShellState extends State<RoleShell> {
                   : const SizedBox.shrink(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: _goTo,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          height: 66,
-          backgroundColor: cs.surface,
-          indicatorColor: cs.primaryContainer,
-          destinations: [
-            for (final d in widget.destinations)
-              NavigationDestination(
-                icon: _icon(d, false),
-                selectedIcon: _icon(d, true),
-                label: d.label,
+        bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: p.cardBorder)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                blurRadius: 16,
+                offset: const Offset(0, -4),
               ),
-          ],
+            ],
+          ),
+          child: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: _goTo,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+            destinations: [
+              for (final d in widget.destinations)
+                NavigationDestination(
+                  icon: _icon(d, false),
+                  selectedIcon: _icon(d, true),
+                  label: d.label,
+                ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Drawer _buildDrawer(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final t = Theme.of(context).textTheme;
 
     void closeThen(void Function(BuildContext) action) {
@@ -154,28 +162,22 @@ class _RoleShellState extends State<RoleShell> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [cs.primary, cs.tertiary],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
+              decoration: const BoxDecoration(gradient: heroGradient),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   CircleAvatar(
                     radius: 26,
-                    backgroundColor: cs.onPrimary.withOpacity(0.18),
-                    child: Icon(widget.roleIcon, color: cs.onPrimary),
+                    backgroundColor: Colors.white.withValues(alpha: 0.2),
+                    child: Icon(widget.roleIcon, color: Colors.white),
                   ),
                   const SizedBox(height: 12),
                   Text('SkillMirror',
                       style: t.titleLarge?.copyWith(
-                          color: cs.onPrimary, fontWeight: FontWeight.w800)),
+                          color: Colors.white, fontWeight: FontWeight.w800)),
                   Text('Espace ${widget.roleLabel.toLowerCase()}',
                       style: t.bodyMedium
-                          ?.copyWith(color: cs.onPrimary.withOpacity(0.85))),
+                          ?.copyWith(color: Colors.white.withValues(alpha: 0.85))),
                 ],
               ),
             ),
@@ -185,7 +187,7 @@ class _RoleShellState extends State<RoleShell> {
                 children: [
                   for (final e in widget.menuEntries)
                     ListTile(
-                      leading: Icon(e.icon),
+                      leading: Icon(e.icon, color: AppColors.primary),
                       title: Text(e.label),
                       onTap: () => closeThen(e.onTap),
                     ),
@@ -194,13 +196,14 @@ class _RoleShellState extends State<RoleShell> {
             ),
             const Divider(height: 1),
             ListTile(
-              leading: const Icon(Icons.settings_outlined),
+              leading: const Icon(Icons.palette_outlined, color: AppColors.primary),
               title: const Text('Apparence'),
               onTap: () => closeThen((c) => pushScreen(c, const SettingsScreen())),
             ),
             ListTile(
-              leading: Icon(Icons.logout, color: cs.error),
-              title: Text('Déconnexion', style: TextStyle(color: cs.error)),
+              leading: const Icon(Icons.logout, color: AppColors.danger),
+              title: const Text('Déconnexion',
+                  style: TextStyle(color: AppColors.danger)),
               onTap: () {
                 Navigator.of(context).pop();
                 AuthService().signOut();
@@ -209,115 +212,6 @@ class _RoleShellState extends State<RoleShell> {
             const SizedBox(height: 8),
           ],
         ),
-      ),
-    );
-  }
-}
-
-/// Tuile d'accès rapide (icône colorée + titre + sous-titre), avec animation d'apparition.
-class QuickTile extends StatelessWidget {
-  const QuickTile({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.index = 0,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 300 + index * 90),
-      curve: Curves.easeOutCubic,
-      builder: (_, v, child) => Opacity(
-        opacity: v,
-        child: Transform.translate(offset: Offset(0, (1 - v) * 16), child: child),
-      ),
-      child: Material(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(18),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(9),
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, size: 22, color: cs.onPrimaryContainer),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(color: cs.onSurfaceVariant)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bandeau d'en-tête dégradé utilisé en haut des pages d'accueil.
-class GradientHeader extends StatelessWidget {
-  const GradientHeader({super.key, required this.title, required this.subtitle});
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final t = Theme.of(context).textTheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [cs.primary, cs.tertiary],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title,
-              style: t.headlineSmall
-                  ?.copyWith(color: cs.onPrimary, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text(subtitle,
-              style: t.bodyMedium?.copyWith(color: cs.onPrimary.withOpacity(0.9))),
-        ],
       ),
     );
   }
